@@ -1,0 +1,38 @@
+services:
+  api:
+    build: .
+    container_name: nest-api
+    restart: always
+    environment:
+      - TZ=America/Sao_Paulo
+      - DATABASE_URL=postgresql://sail:password@db:5432/barber_db
+    volumes:
+      - .:/usr/src/app:delegated
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - '3000:3000'
+    networks:
+      - nest-network
+
+  db:
+    image: postgres:15
+    container_name: nest-db
+    environment:
+      - TZ=America/Sao_Paulo
+      - POSTGRES_DB=barber_db
+      - POSTGRES_USER=sail
+      - POSTGRES_PASSWORD=password
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+      - barber-data:/var/lib/postgresql/data
+    networks:
+      - nest-network
+
+volumes:
+  barber-data:
+
+networks:
+  nest-network:
